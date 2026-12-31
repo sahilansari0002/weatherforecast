@@ -1,5 +1,5 @@
 <a name="overview"></a>
-<img src="docs/readme-hero.svg" width="100%" alt="Weather Forecast · City search · React · OpenWeather · Vite">
+<img src="docs/readme-hero.svg" width="100%" alt="Weather Forecast · City search · React · Open-Meteo · Vite">
 
 <p align="center"><a href="https://weathersforecaster.netlify.app"><strong>Live demo ↗</strong></a> &nbsp; ✦ &nbsp; <a href="https://sahil-ali-java-portfolio.compassionatehorn32.chatgpt.site"><strong>Portfolio ↗</strong></a> &nbsp; ✦ &nbsp; <a href="https://www.linkedin.com/in/sahilansari0002/"><strong>LinkedIn ↗</strong></a></p>
 
@@ -7,13 +7,13 @@
 
 | Explore | What to look for |
 | :--- | :--- |
-| [`weather.ts`](src/store/weather.ts) | Follow the OpenWeather request and state updates. |
+| [`weather.ts`](src/store/weather.ts) | Follow the Open-Meteo request and state updates. |
 | [`WeatherUnit.tsx`](src/components/WeatherUnit.tsx) | Inspect the unit controls. |
 | [`App.tsx`](src/App.tsx) | Find how results and loading states are presented. |
 
 ## Run locally
 
-Review the OpenWeather client in [weather.ts](src/store/weather.ts) and configure your own API access before testing city searches.
+City search and forecasts use the public [Open-Meteo](https://open-meteo.com/) endpoints. No API key is required for non-commercial use.
 
 ```sh
 git clone https://github.com/sahilansari0002/weatherforecast.git

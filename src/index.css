@@ -1,3 +1,197 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.sky {
+  background: linear-gradient(#153758, #091928);
+  color: white;
+}
+.station {
+  width: min(1140px, 92%);
+  margin: auto;
+  padding-top: 32px;
+}
+.controls,
+.controls form,
+.cities,
+.metrics,
+.hours {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.controls form {
+  min-width: 0;
+  background: white;
+  color: #143351;
+  flex: 1 1 320px;
+  border-radius: 16px;
+  padding: 8px 8px 8px 16px;
+  flex-wrap: nowrap;
+}
+.controls input {
+  flex: 1;
+  min-width: 0;
+}
+.sky button {
+  min-height: 44px;
+  transition: background 0.2s;
+}
+.controls form button,
+.cities button:hover {
+  background: #ffda92;
+  color: #112944;
+  padding-inline: 16px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.cities {
+  margin: 12px 0 20px;
+  gap: 4px;
+}
+.cities button,
+.cities button:hover {
+  font-size: 14px;
+  padding-inline: 12px;
+}
+.cities small {
+  letter-spacing: 0.16em;
+  color: #bad8f3;
+}
+.vista {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(#539bbb, #ffcb9a 60%);
+  border-radius: 30px;
+}
+.vista > svg:first-child,
+.vista:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.vista:after {
+  content: '';
+  background: linear-gradient(
+    100deg,
+    #081d36f7,
+    #1232529c 45%,
+    transparent 78%
+  );
+  z-index: -1;
+}
+.vista.night {
+  background: #122644;
+}
+.night > svg {
+  opacity: 0.5;
+}
+.vista > svg circle {
+  animation: dawn 1.2s ease-out;
+}
+.reading {
+  padding: clamp(26px, 5vw, 76px);
+  animation: arrive 0.45s ease-out;
+}
+.reading p {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.reading h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-weight: 650;
+  line-height: 1.04;
+  font-size: clamp(42px, 6.5vw, 86px);
+  letter-spacing: -0.055em;
+  margin: 20px 0;
+}
+.reading span {
+  display: block;
+  max-width: 350px;
+  margin-top: 10px;
+}
+.metrics,
+.hours {
+  margin: 20px 0;
+  align-items: stretch;
+}
+.metrics > div,
+.hours > div {
+  flex: 1 1 145px;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  background: #ffffff0c;
+  border: 1px solid #ffffff24;
+  padding: 18px;
+  border-radius: 20px;
+  animation: arrive 0.45s ease-out;
+}
+.hours > div {
+  flex-basis: 110px;
+  font-size: 14px;
+}
+.station strong {
+  font-size: 20px;
+}
+.metrics svg,
+.hours svg {
+  color: #ffda92;
+  font-size: 28px;
+}
+@keyframes dawn {
+  from {
+    transform: translateY(130px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@media (max-width: 700px) {
+  .vista:after {
+    background: #081d368f;
+  }
+  .vista > svg {
+    object-position: right;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .controls form {
+    gap: 6px;
+  }
+  .controls input {
+    font-size: 16px;
+  }
+  .metrics > div {
+    flex-basis: 125px;
+    padding: 12px;
+  }
+  .cities button {
+    padding-inline: 7px;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #1264c5 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px white;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

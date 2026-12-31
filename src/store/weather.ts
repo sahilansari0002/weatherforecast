@@ -1,83 +1,137 @@
 import { create } from 'zustand';
 import axios from 'axios';
 
-interface WeatherData {
-  name: string;
-  main: {
+function conditions(code: number, day: number) {
+  const [icon, description] =
+    code === 0
+      ? ['01', 'Clear sky']
+      : code === 1
+        ? ['02', 'Mostly clear']
+        : code === 2
+          ? ['03', 'Partly cloudy']
+          : code === 3
+            ? ['04', 'Overcast']
+            : code <= 48
+              ? ['50', 'Fog']
+              : code <= 57
+                ? ['09', 'Drizzle']
+                : code <= 67
+                  ? ['10', 'Rain']
+                  : code <= 77
+                    ? ['13', 'Snow']
+                    : code <= 82
+                      ? ['09', 'Rain showers']
+                      : code <= 86
+                        ? ['13', 'Snow showers']
+                        : ['11', 'Thunderstorms'];
+  return { icon: icon + (day ? 'd' : 'n'), description };
+}
+
+async function forecast(query: string) {
+  const [name, country] = query.split(',').map((s) => s.trim());
+  const result = await axios.get(
+    'https://geocoding-api.open-meteo.com/v1/search',
+    {
+      timeout: 12000,
+      params: {
+        name,
+        count: 10,
+        countryCode: country?.length === 2 ? country.toUpperCase() : undefined,
+      },
+    },
+  );
+  const city = result.data.results?.find(
+    (c: { country: string; country_code: string; admin1: string }) =>
+      !country ||
+      [c.country, c.country_code, c.admin1].some(
+        (v) => v?.toLowerCase() === country.toLowerCase(),
+      ),
+  );
+  if (!city) return null;
+  const { data } = await axios.get('https://api.open-meteo.com/v1/forecast', {
+    timeout: 12000,
+    params: {
+      latitude: city.latitude,
+      longitude: city.longitude,
+      timezone: 'auto',
+      forecast_days: 2,
+      timeformat: 'unixtime',
+      wind_speed_unit: 'ms',
+      current:
+        'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m',
+      hourly: 'temperature_2m,weather_code,is_day',
+      daily: 'sunrise,sunset,temperature_2m_max,temperature_2m_min',
+    },
+  });
+  const { current: c, daily: d, hourly: h } = data;
+  const slots = h.time
+    .map((dt: number, i: number) => ({
+      dt,
+      temp: h.temperature_2m[i],
+      ...conditions(h.weather_code[i], h.is_day[i]),
+    }))
+    .filter((slot: { dt: number }) => slot.dt > c.time)
+    .filter((_: unknown, i: number) => i % 3 === 0)
+    .slice(0, 8) as Array<{
+    dt: number;
     temp: number;
-    humidity: number;
-    pressure: number;
-    feels_like: number;
-    temp_min: number;
-    temp_max: number;
-  };
-  weather: Array<{
-    main: string;
     description: string;
     icon: string;
   }>;
-  wind: {
-    speed: number;
-    deg: number;
-  };
-  sys: {
-    country: string;
-    sunrise: number;
-    sunset: number;
+  return {
+    name: city.name,
+    timezone: data.timezone,
+    dt: c.time,
+    slots,
+    condition: conditions(c.weather_code, c.is_day),
+    main: {
+      temp: c.temperature_2m,
+      feels_like: c.apparent_temperature,
+      humidity: c.relative_humidity_2m,
+      pressure: c.surface_pressure,
+      temp_min: d.temperature_2m_min[0],
+      temp_max: d.temperature_2m_max[0],
+    },
+    sys: {
+      country: city.country_code,
+      sunrise: d.sunrise[0],
+      sunset: d.sunset[0],
+    },
+    wind: { speed: c.wind_speed_10m, deg: c.wind_direction_10m },
   };
 }
 
 interface WeatherState {
-  weather: WeatherData | null;
+  weather: Awaited<ReturnType<typeof forecast>>;
   loading: boolean;
   error: string | null;
   unit: 'celsius' | 'fahrenheit';
-  fetchWeather: (city: string) => Promise<void>;
+  fetchWeather: (query: string) => Promise<void>;
   setUnit: (unit: 'celsius' | 'fahrenheit') => void;
   convertTemp: (temp: number) => number;
 }
-
-const API_KEY = '87f1b62afc5e74e87ef652ef76ee9785';
-const BASE_URL = 'https://api.openweathermap.org/data/2.5';
-
-// Create axios instance with default config
-const weatherApi = axios.create({
-  baseURL: BASE_URL,
-  params: {
-    appid: API_KEY,
-    units: 'metric',
-  },
-});
-
 export const useWeatherStore = create<WeatherState>((set, get) => ({
   weather: null,
   loading: false,
   error: null,
   unit: 'celsius',
-
   setUnit: (unit) => set({ unit }),
-
-  convertTemp: (temp) => {
-    const { unit } = get();
-    if (unit === 'fahrenheit') {
-      return (temp * 9/5) + 32;
-    }
-    return temp;
-  },
-
-  fetchWeather: async (city: string) => {
+  convertTemp: (temp) =>
+    get().unit === 'fahrenheit' ? (temp * 9) / 5 + 32 : temp,
+  fetchWeather: async (query) => {
+    set({ loading: true, error: null });
     try {
-      set({ loading: true, error: null });
-      
-      const response = await weatherApi.get<WeatherData>('/weather', {
-        params: { q: city },
+      const weather = await forecast(query);
+      set({
+        weather,
+        error: weather ? null : 'No matching city found',
+        loading: false,
       });
-
-      set({ weather: response.data, loading: false });
-    } catch (error: any) {
-      set({ 
-        error: error.response?.data?.message || 'Failed to fetch weather data. Please try again.',
-        loading: false 
+    } catch {
+      set({
+        error: 'Weather service unavailable',
+        loading: false,
+        weather: null,
       });
     }
   },

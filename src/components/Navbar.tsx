@@ -11,8 +11,8 @@ export function Navbar({ onPageChange, currentPage }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const menuItems = [
-    { id: 'home', label: 'Home' },
-    { id: 'weather', label: 'Weather Forecast' },
+    
+    { id: 'weather', label: 'Forecast' },
     { id: 'team', label: 'Our Team' },
     { id: 'contact', label: 'Contact Us' },
   ];
@@ -47,7 +47,7 @@ export function Navbar({ onPageChange, currentPage }: NavbarProps) {
 
             {/* Mobile Menu Button */}
             <button
-              className="md:hidden text-white"
+              aria-label="Toggle menu" aria-expanded={isOpen} className="md:hidden text-white"
               onClick={() => setIsOpen(!isOpen)}
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}

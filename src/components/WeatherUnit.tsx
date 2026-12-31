@@ -9,6 +9,7 @@ export function WeatherUnit() {
   return (
     <div className="flex items-center gap-2 bg-white/10 rounded-xl p-2">
       <button
+        aria-pressed={unit === 'celsius'}
         onClick={() => setUnit('celsius')}
         className={`flex items-center gap-1 px-3 py-1 rounded-lg transition-all ${
           unit === 'celsius' 
@@ -20,6 +21,7 @@ export function WeatherUnit() {
         °C
       </button>
       <button
+        aria-pressed={unit === 'fahrenheit'}
         onClick={() => setUnit('fahrenheit')}
         className={`flex items-center gap-1 px-3 py-1 rounded-lg transition-all ${
           unit === 'fahrenheit' 
