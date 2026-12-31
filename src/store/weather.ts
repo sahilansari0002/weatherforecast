@@ -54,13 +54,14 @@ async function forecast(query: string) {
       latitude: city.latitude,
       longitude: city.longitude,
       timezone: 'auto',
-      forecast_days: 2,
+      forecast_days: 7,
       timeformat: 'unixtime',
       wind_speed_unit: 'ms',
       current:
         'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m',
-      hourly: 'temperature_2m,weather_code,is_day',
-      daily: 'sunrise,sunset,temperature_2m_max,temperature_2m_min',
+      hourly: 'temperature_2m,weather_code,is_day,precipitation_probability',
+      daily:
+        'sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,uv_index_max',
     },
   });
   const { current: c, daily: d, hourly: h } = data;
@@ -68,12 +69,14 @@ async function forecast(query: string) {
     .map((dt: number, i: number) => ({
       dt,
       temp: h.temperature_2m[i],
+      rain: h.precipitation_probability[i],
       ...conditions(h.weather_code[i], h.is_day[i]),
     }))
     .filter((slot: { dt: number }) => slot.dt > c.time)
     .filter((_: unknown, i: number) => i % 3 === 0)
     .slice(0, 8) as Array<{
     dt: number;
+    rain: number | null;
     temp: number;
     description: string;
     icon: string;
@@ -83,6 +86,14 @@ async function forecast(query: string) {
     timezone: data.timezone,
     dt: c.time,
     slots,
+    week: (d.time as number[]).map((dt, i) => ({
+      dt,
+      low: d.temperature_2m_min[i] as number,
+      high: d.temperature_2m_max[i] as number,
+      rain: d.precipitation_probability_max[i] as number | null,
+      uv: d.uv_index_max[i] as number | null,
+      ...conditions(d.weather_code[i], 1),
+    })),
     condition: conditions(c.weather_code, c.is_day),
     main: {
       temp: c.temperature_2m,

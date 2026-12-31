@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, CloudSun } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface NavbarProps {
@@ -11,22 +11,26 @@ export function Navbar({ onPageChange, currentPage }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const menuItems = [
-    
-    { id: 'weather', label: 'Forecast' },
+    { id: 'weather', label: 'Today' },
     { id: 'team', label: 'Our Team' },
     { id: 'contact', label: 'Contact Us' },
   ];
 
   return (
-    <nav className="relative z-50">
+    <nav className="sticky top-0 z-50 skybar">
       <div className="backdrop-blur-xl bg-white/10 border-b border-white/20">
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-center h-16">
-            <motion.h1 
-              className="text-2xl font-bold text-white"
+            <motion.h1
+              className="flex items-center gap-2 text-xl sm:text-2xl tracking-tight font-bold text-white"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             >
+              <CloudSun
+                size={30}
+                className="text-amber-200"
+                aria-hidden="true"
+              />{' '}
               Weather Forecast
             </motion.h1>
 
@@ -47,7 +51,9 @@ export function Navbar({ onPageChange, currentPage }: NavbarProps) {
 
             {/* Mobile Menu Button */}
             <button
-              aria-label="Toggle menu" aria-expanded={isOpen} className="md:hidden text-white"
+              aria-label="Toggle menu"
+              aria-expanded={isOpen}
+              className="md:hidden text-white"
               onClick={() => setIsOpen(!isOpen)}
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}

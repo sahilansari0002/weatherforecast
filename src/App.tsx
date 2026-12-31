@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
+  Star,
+  RefreshCw,
   Sun,
   Cloud,
   CloudRain,
@@ -43,6 +45,24 @@ function WeatherContent() {
     convertTemp,
     unit,
   } = useWeatherStore();
+  const [saved, setSaved] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('weather.saved') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const current = w ? [w.name, w.sys.country].filter(Boolean).join(', ') : '';
+  const pinned = saved.includes(current);
+  function toggleSaved() {
+    const next = pinned
+      ? saved.filter((c) => c !== current)
+      : [current, ...saved];
+    setSaved(next);
+    try {
+      localStorage.setItem('weather.saved', JSON.stringify(next));
+    } catch {}
+  }
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState<string[]>(() => {
     try {
@@ -112,6 +132,16 @@ function WeatherContent() {
           <button onClick={() => setRecent([])}>Clear</button>
         )}
       </div>
+      {saved.length > 0 && (
+        <div className="cities pins">
+          <small>SAVED</small>
+          {saved.map((city) => (
+            <button key={city} disabled={loading} onClick={() => find(city)}>
+              {city}
+            </button>
+          ))}
+        </div>
+      )}
       {error && (
         <p
           role="alert"
@@ -198,6 +228,16 @@ function WeatherContent() {
       </section>
       {w && (
         <>
+          <div className="weather-actions">
+            <button aria-pressed={pinned} onClick={toggleSaved}>
+              <Star fill={pinned ? 'currentColor' : 'none'} size={18} />
+              {pinned ? 'Saved' : 'Save city'}
+            </button>
+            <button disabled={loading} onClick={() => find(current)}>
+              <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
+              Refresh
+            </button>
+          </div>
           <div className="metrics">
             {[
               [
@@ -228,10 +268,45 @@ function WeatherContent() {
                     <SymbolIcon icon={s.icon} />
                     <strong>{temp(s.temp)}</strong>
                     <small>{s.description}</small>
+                    <small>{s.rain == null ? '' : s.rain + '% rain'}</small>
                   </div>
                 ))
               : 'Hourly outlook unavailable.'}
           </div>
+          <section className="week">
+            <h2 className="text-xl font-bold">7-day forecast</h2>
+            {w.week.map((d, i) => (
+              <div
+                key={d.dt}
+                className="day"
+                style={{ animationDelay: i * 45 + 'ms' }}
+              >
+                <strong>
+                  {i
+                    ? new Date(d.dt * 1000).toLocaleDateString('en-US', {
+                        timeZone: w.timezone,
+                        weekday: 'short',
+                      })
+                    : 'Today'}
+                </strong>
+                <span>
+                  <SymbolIcon icon={d.icon} />
+                  <span>{d.description}</span>
+                </span>
+                <span>
+                  <Droplets size={16} />
+                  {d.rain == null ? '—' : d.rain + '%'}
+                </span>
+                <small>UV {d.uv ?? '—'}</small>
+                <b>
+                  {temp(d.high)}{' '}
+                  <span className="font-normal text-slate-300">
+                    / {temp(d.low)}
+                  </span>
+                </b>
+              </div>
+            ))}
+          </section>
         </>
       )}
       <footer className="py-6 text-sm text-slate-300">

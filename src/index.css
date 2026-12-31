@@ -195,3 +195,146 @@
     scroll-behavior: auto !important;
   }
 }
+.sky {
+  background:
+    radial-gradient(ellipse at 5% 32%, #225f79, transparent 54%),
+    radial-gradient(ellipse at 90% 10%, #434674, transparent 53%), #0c1f37;
+  background-attachment: fixed;
+}
+.skybar {
+  background: #091e35a8;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 5px 24px #03172e30;
+}
+.skybar .container {
+  max-width: 1172px;
+}
+.skybar h1 {
+  white-space: nowrap;
+}
+.skybar button {
+  min-width: 44px;
+}
+.station .controls form,
+.station .controls > div,
+.week,
+.weather-actions button,
+.station .metrics > div,
+.station .hours > div,
+.pins button {
+  background: linear-gradient(120deg, #ffffff20, #ffffff09);
+  border: 1px solid #ffffff3d;
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px #ffffff20,
+    0 12px 38px #01162924;
+  color: #fff;
+}
+.station .controls form button {
+  color: #14273a;
+}
+.station .controls input {
+  background: none;
+}
+.station .controls input::placeholder {
+  color: #deedf6;
+}
+.vista {
+  border: 1px solid #ffffff59;
+  box-shadow: 0 24px 60px #02112935;
+}
+.weather-actions,
+.weather-actions button,
+.day > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.weather-actions {
+  margin-top: 18px;
+}
+.weather-actions button,
+.pins button {
+  padding: 0 14px;
+  border-radius: 30px;
+}
+.weather-actions [aria-pressed='true'],
+.day svg {
+  color: #ffdc99;
+}
+.week {
+  border-radius: 24px;
+  padding: 22px;
+}
+.week h2 {
+  margin-bottom: 14px;
+}
+.day {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 2fr 1fr 1fr 1fr;
+  gap: 10px;
+  border-top: 1px solid #ffffff26;
+  padding: 15px 0;
+  animation: arrive 0.4s backwards;
+}
+.day b {
+  text-align: right;
+}
+.day > span > svg:first-child {
+  min-width: 18px;
+}
+.station .day strong {
+  font-size: 16px;
+}
+.station .hours > div,
+.station .metrics > div {
+  transition:
+    transform 0.24s,
+    background-color 0.24s;
+}
+@media (hover: hover) {
+  .station .hours > div:hover,
+  .station .metrics > div:hover {
+    transform: translateY(-4px);
+    background-color: #ffffff0f;
+  }
+  .day:hover,
+  .weather-actions button:hover {
+    background-color: #ffffff12;
+  }
+}
+@media (max-width: 650px) {
+  .week {
+    padding: 14px;
+  }
+  .day {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .day > span:nth-child(2) {
+    grid-area: 2/1/3/3;
+  }
+  .day small {
+    grid-area: 2/3;
+    text-align: right;
+  }
+  .day > span:nth-child(3) {
+    justify-content: center;
+  }
+  .station .day strong {
+    font-size: 14px;
+  }
+  .skybar h1 {
+    font-size: 18px;
+  }
+}
+.skybar .absolute.w-full > div {
+  background: #102743f5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .day {
+    animation: none;
+  }
+}
