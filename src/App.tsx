@@ -320,7 +320,10 @@ function WeatherContent() {
   );
 }
 function App() {
-  const [currentPage, setCurrentPage] = useState('weather');
+  const [currentPage, setCurrentPage] = useState(() => {
+    const page = window.location.pathname.split('/')[1];
+    return ['team','contact'].includes(page) ? page : 'weather';
+  });
 
   return (
     <div className="sky min-h-screen">
